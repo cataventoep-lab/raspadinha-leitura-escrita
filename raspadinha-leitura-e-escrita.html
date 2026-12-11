@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Raspadinha da Leitura e da Escrita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+:root{
+  --roxo:#6c3ce0; --roxo2:#8b5cf6; --azul:#2f6fe4; --amarelo:#ffc93c; --rosa:#ff5d8f;
+  --verde:#22c55e; --vermelho:#ef4444; --tinta:#1e1b4b; --fundo1:#fff7d6; --fundo2:#e9ddff;
+  --emoji:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Fredoka","Baloo 2","Comic Sans MS","Trebuchet MS",system-ui,sans-serif;color:var(--tinta);
+  background:linear-gradient(160deg,var(--fundo1),var(--fundo2));user-select:none;-webkit-user-select:none}
+button{font-family:inherit;cursor:pointer;border:none}
+.emoji{font-family:var(--emoji);line-height:1}
+.tela{position:fixed;inset:0;display:none;flex-direction:column}
+.tela.ativa{display:flex}
+
+/* ============ MENU ============ */
+#menu{overflow-y:auto;align-items:center;padding:20px 18px 40px}
+.abas{display:flex;gap:10px;background:#fff;padding:8px;border-radius:999px;box-shadow:0 5px 0 rgba(0,0,0,.08);margin-bottom:14px;flex-wrap:wrap;justify-content:center}
+.abas button{border-radius:999px;padding:12px 24px;font-size:clamp(16px,2vw,21px);font-weight:700;background:transparent;color:var(--roxo)}
+.abas button.sel{background:linear-gradient(90deg,var(--roxo),var(--rosa));color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.menu-topo{text-align:center;margin-bottom:10px}
+.menu-topo h1{font-size:clamp(32px,6vw,62px);font-weight:700;letter-spacing:1px;
+  background:linear-gradient(90deg,var(--roxo),var(--rosa),var(--azul));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.08))}
+.menu-topo p{font-size:clamp(16px,2.2vw,22px);opacity:.75}
+.menu-acoes{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:12px 0 18px}
+.bt{border-radius:999px;padding:12px 22px;font-size:18px;font-weight:600;color:#fff;background:var(--roxo);
+  box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .1s}
+.bt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.bt.amarelo{background:var(--amarelo);color:var(--tinta)}
+.bt.azul{background:var(--azul)}
+.bt.verde{background:var(--verde)}
+.bt.rosa{background:var(--rosa)}
+.bt.branco{background:#fff;color:var(--tinta)}
+.qtd{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 4px 0 rgba(0,0,0,.08);font-weight:600}
+.qtd button{border-radius:999px;padding:8px 14px;font-size:16px;font-weight:600;background:#eee8ff;color:var(--roxo)}
+.qtd button.sel{background:var(--roxo);color:#fff}
+.so-escrita{display:none}
+body.escrita .so-escrita{display:flex}
+.secao{width:100%;max-width:1150px;margin-top:10px}
+.secao h2{font-size:24px;margin:8px 4px 12px;display:flex;align-items:center;gap:10px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.cartao{background:#fff;border-radius:22px;padding:18px 14px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.08);
+  border:3px solid transparent;transition:transform .12s,border-color .12s;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.cartao:hover{transform:translateY(-3px);border-color:var(--roxo2)}
+.cartao .ic{font-size:44px}
+.cartao b{font-size:22px}
+.cartao small{font-size:14px;opacity:.65}
+.cartao .novo{position:absolute;top:8px;right:8px;background:var(--rosa);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px}
+body:not(.escrita) .cartao.so-esc{display:none}
+.figura .grande.letra-c{font-family:inherit;font-weight:700;color:var(--tinta)}
+.lousa-barra .fig.letra-c{font-family:inherit;font-weight:700;font-size:34px;color:var(--tinta);padding:4px 12px}
+.grade.orto{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.grade.orto .cartao{padding:14px 10px}
+.grade.orto .cartao b{font-size:19px}
+.grade.orto .cartao .ic{font-size:34px}
+
+/* ============ JOGO ============ */
+#jogo{padding:10px;gap:10px}
+.barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.barra .bt{padding:10px 16px;font-size:17px}
+.pilula{background:#fff;border-radius:999px;padding:9px 18px;font-weight:600;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.08);white-space:nowrap}
+.tema-nome{flex:1;text-align:center;font-weight:700;font-size:clamp(18px,2.4vw,28px);
+  background:#fff;border:3px solid #e7defe;border-radius:999px;padding:6px 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.palco{flex:1;position:relative;border-radius:28px;overflow:hidden;border:6px solid var(--amarelo);
+  background:radial-gradient(circle at 50% 40%,#ffffff,#fff6dc 70%);box-shadow:0 10px 0 rgba(0,0,0,.08)}
+.palavra{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  font-weight:700;line-height:1;white-space:nowrap;letter-spacing:.02em}
+.palavra .txt{display:inline-block}
+.palavra.frase .txt{white-space:normal;text-align:center;line-height:1.15;width:90%}
+.dest{color:var(--vermelho)}
+.s1{color:var(--tinta)} .s2{color:var(--azul)}
+.figura{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2%}
+.figura .grande{line-height:1;text-align:center}
+.figura .instr{font-size:clamp(18px,2.6vw,30px);font-weight:600;opacity:.75;text-align:center;padding:0 10px}
+body.escrita .palavra{display:none}
+body.escrita .figura{display:flex}
+#raspa{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .6s}
+#raspa.some{opacity:0;pointer-events:none}
+.rodape{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.rodape .bt{font-size:18px;padding:12px 18px}
+#btVer{font-size:22px;padding:14px 28px;background:var(--verde)}
+#btVer:disabled{background:#b9c2cf;box-shadow:none;cursor:not-allowed}
+#btVer.pulsa{animation:pulsa 1s infinite}
+@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+/* ============ IMAGENS ============ */
+.sobre{position:fixed;inset:0;background:rgba(30,27,75,.55);display:none;align-items:center;justify-content:center;z-index:20;padding:14px}
+.sobre.ativa{display:flex}
+.caixa{background:#fff;border-radius:28px;padding:22px;width:min(1100px,100%);max-height:100%;overflow:auto;text-align:center;
+  border:6px solid var(--roxo2);box-shadow:0 14px 0 rgba(0,0,0,.15);animation:entra .25s}
+@keyframes entra{from{transform:scale(.9);opacity:0}}
+.caixa h3{font-size:clamp(22px,3.2vw,36px);margin-bottom:6px}
+.mini{font-size:clamp(34px,6vw,64px);font-weight:700;margin-bottom:12px;letter-spacing:.02em}
+.mini.frase{font-size:clamp(22px,3.4vw,40px)}
+.opcoes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:700px){.opcoes{grid-template-columns:repeat(2,1fr)}}
+.op{background:#f6f2ff;border:5px solid #e3d8ff;border-radius:24px;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .12s;padding:6px}
+.op:hover{transform:scale(1.04)}
+.op .emoji{font-size:clamp(60px,11vw,140px)}
+.op .emoji.multi{font-size:clamp(34px,5.5vw,70px);word-break:break-all;text-align:center}
+.op .rot{font-size:clamp(16px,2vw,24px);font-weight:600;min-height:1.2em;visibility:hidden}
+.op.certo{background:#dcfce7;border-color:var(--verde)}
+.op.certo .rot,.mostrar-rot .op .rot{visibility:visible}
+.op.errado{background:#fee2e2;border-color:var(--vermelho);animation:treme .4s}
+@keyframes treme{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.duas .op{aspect-ratio:auto;padding:26px 10px}
+.duas .op .rot{visibility:visible;font-size:clamp(22px,3vw,34px)}
+.msg{font-size:clamp(22px,3vw,34px);font-weight:700;margin-top:14px;min-height:1.3em}
+.msg.ok{color:var(--verde)} .msg.no{color:var(--vermelho)}
+#btProx{display:none;margin:12px auto 0;font-size:24px;padding:14px 34px;background:var(--verde)}
+
+/* ============ DIGITAR ============ */
+#mDig .caixa{width:min(1200px,100%);height:100%;display:flex;flex-direction:column;gap:10px;padding:16px;border-color:var(--azul)}
+.dig-topo{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.dig-topo .fig{font-size:clamp(60px,11vh,120px)}
+.dig-topo .instr{font-size:clamp(18px,2.4vw,28px);font-weight:600}
+.visor{min-height:clamp(70px,14vh,140px);border:4px dashed #c7d6ff;border-radius:22px;background:#f5f8ff;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(40px,9vh,96px);font-weight:700;letter-spacing:.06em;padding:4px 16px;word-break:break-word;line-height:1.1}
+.visor .vazio{opacity:.3;font-size:.45em;letter-spacing:0}
+.visor .cursor{display:inline-block;width:.08em;height:.9em;background:var(--azul);margin-left:.05em;animation:pisca 1s steps(1) infinite;vertical-align:middle}
+@keyframes pisca{50%{opacity:0}}
+.teclado{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;min-height:0}
+.linha-t{display:flex;gap:8px;justify-content:center}
+.tecla{flex:1;max-width:96px;min-height:clamp(42px,8vh,78px);border-radius:16px;background:#eef2ff;color:var(--tinta);font-size:clamp(22px,4vh,40px);font-weight:700;box-shadow:0 4px 0 #c7d2fe}
+.tecla:active{transform:translateY(3px);box-shadow:0 1px 0 #c7d2fe}
+.tecla.ac{background:#fff4d6;box-shadow:0 4px 0 #f5d27a}
+.tecla.esp{max-width:340px;flex:4;font-size:20px}
+.tecla.fun{max-width:180px;flex:2;background:#ffe4ec;box-shadow:0 4px 0 #fbb6c9;font-size:20px}
+.resultado{display:none;flex-direction:column;align-items:center;gap:10px;flex:1;justify-content:center}
+.resultado.ativo{display:flex}
+.res-lin{font-size:clamp(20px,3vw,32px);font-weight:600}
+.res-pal{font-size:clamp(40px,8vh,90px);font-weight:700;letter-spacing:.04em}
+.res-cri{font-size:clamp(34px,7vh,80px);font-weight:700;letter-spacing:.06em;color:#7c3aed;background:#f5f3ff;border-radius:18px;padding:4px 20px}
+.botoes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+
+/* ============ LOUSA ============ */
+#mLousa{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;background:#24463a}
+#mLousa.ativa{display:flex}
+.lousa-barra{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#173027;flex-wrap:wrap;justify-content:center}
+.lousa-barra .bt{padding:9px 14px;font-size:16px}
+.lousa-barra .fig{font-size:44px;background:#fff;border-radius:14px;padding:4px 8px}
+.cor{width:40px;height:40px;border-radius:50%;border:4px solid transparent;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.cor.sel{border-color:#fff}
+.esp-t{width:44px;height:44px;border-radius:12px;background:#2d5546;display:flex;align-items:center;justify-content:center}
+.esp-t.sel{background:#4c8a72}
+.esp-t i{display:block;background:#fff;border-radius:50%}
+.sep{width:2px;height:36px;background:rgba(255,255,255,.2)}
+.quadro{flex:1;position:relative;border:12px solid #8a5a2b;border-radius:10px;margin:8px;
+  background-color:#2c5a48;box-shadow:inset 0 0 60px rgba(0,0,0,.35)}
+.quadro.pauta{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(25% - 2px),rgba(255,255,255,.18) calc(25% - 2px),rgba(255,255,255,.18) 25%)}
+#lousaCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.lousa-res{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;border-radius:24px;padding:14px 22px;text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);display:none;min-width:min(680px,92vw);border:5px solid var(--amarelo)}
+.lousa-res.ativo{display:block;animation:entra .25s}
+
+/* ============ MODAIS ============ */
+.ajuda{text-align:left;font-size:clamp(17px,2vw,21px);line-height:1.5}
+.ajuda li{margin:8px 0 8px 22px}
+.ajuda h4{margin:14px 0 4px;font-size:1.15em}
+.familias{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.familias button{font-size:26px;font-weight:700;width:76px;height:76px;border-radius:20px;background:#eee8ff;color:var(--roxo);box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.familias button.todas{width:auto;padding:0 22px;background:var(--roxo);color:#fff}
+.fim .grande{font-size:clamp(70px,12vw,130px)}
+.fim p{font-size:clamp(20px,2.6vw,30px);margin:8px 0 12px}
+.registro{display:none;margin-top:10px;text-align:left}
+.registro.ativo{display:block}
+.registro h4{font-size:22px;margin-bottom:8px;text-align:center}
+.reg-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.reg{border:3px solid #e7defe;border-radius:16px;padding:8px;text-align:center;background:#faf8ff}
+.reg .a{font-weight:700;font-size:18px}
+.reg .c{font-size:22px;font-weight:700;color:#7c3aed;min-height:1.2em;word-break:break-word}
+.reg img{width:100%;border-radius:10px;display:block}
+.reg.ok{border-color:#86efac;background:#f0fdf4}
+#confete{position:fixed;inset:0;pointer-events:none;z-index:40}
+</style>
+</head>
+<body>
+
+<!-- ================= MENU ================= -->
+<section id="menu" class="tela ativa">
+  <div class="abas">
+    <button id="abaL" class="sel" onclick="trocarModo('leitura')">📖 Raspadinha da Leitura</button>
+    <button id="abaE" onclick="trocarModo('escrita')">✍️ Raspadinha da Escrita</button>
+  </div>
+  <div class="menu-topo">
+    <h1 id="titulo">✨ Raspadinha da Leitura ✨</h1>
+    <p id="subtitulo">Raspe, leia e encontre a imagem!</p>
+  </div>
+  <div class="menu-acoes">
+    <button class="bt amarelo" onclick="abrir('mAjuda')">❓ Como jogar</button>
+    <button class="bt azul" onclick="telaCheia()">⛶ Tela cheia</button>
+    <div class="qtd">Cartas:
+      <button data-q="10">10</button><button data-q="20" class="sel">20</button><button data-q="0">Todas</button>
+    </div>
+    <div class="qtd so-escrita" id="escolhaEntrada">Escrever:
+      <button data-e="teclado" class="sel">⌨️ Digitar</button><button data-e="lousa">🖍️ Lousa</button>
+    </div>
+  </div>
+
+  <div class="secao">
+    <h2>📚 Letras, sílabas e palavras</h2>
+    <div class="grade" id="gradeBase"></div>
+  </div>
+  <div class="secao">
+    <h2>💬 Frases</h2>
+    <div class="grade" id="gradeFrase"></div>
+  </div>
+  <div class="secao">
+    <h2>✏️ Ortografia</h2>
+    <div class="grade orto" id="gradeOrto"></div>
+  </div>
+</section>
+
+<!-- ================= JOGO ================= -->
+<section id="jogo" class="tela">
+  <div class="barra">
+    <button class="bt branco" onclick="irMenu()">🏠 Menu</button>
+    <div class="tema-nome" id="temaNome"></div>
+    <div class="pilula" id="progresso"></div>
+    <div class="pilula" id="placar">⭐ 0</div>
+    <button class="bt azul" onclick="telaCheia()" title="Tela cheia">⛶</button>
+  </div>
+  <div class="palco" id="palco">
+    <div class="palavra" id="palavra"><span class="txt" id="txt"></span></div>
+    <div class="figura" id="figura"><div class="grande emoji" id="figEmoji"></div><div class="instr" id="figInstr"></div></div>
+    <canvas id="raspa"></canvas>
+  </div>
+  <div class="rodape">
+    <button class="bt azul" onclick="falar(falaAtual(),true)">🔊 Ouvir</button>
+    <button class="bt branco" id="btSom" onclick="trocarSom()">🔈 Som da raspagem: ligado</button>
+    <button class="bt branco" onclick="novaRaspa()">🔄 Raspar de novo</button>
+    <button class="bt branco" id="btVoz" onclick="trocarVoz()">🗣️ Voz: ligada</button>
+    <button class="bt" id="btVer" disabled onclick="acaoPrincipal()">🖼️ Ver imagens</button>
+  </div>
+</section>
+
+<!-- ================= ESCOLHER IMAGEM ================= -->
+<div class="sobre" id="mImg">
+  <div class="caixa">
+    <h3 id="pergunta">Qual imagem combina com a palavra?</h3>
+    <div class="mini" id="mini"></div>
+    <div class="opcoes" id="opcoes"></div>
+    <div class="msg" id="msg"></div>
+    <button class="bt" id="btProx" onclick="proxima()">Próxima ➡️</button>
+    <div class="botoes"><button class="bt branco" onclick="fechar('mImg')">⬅️ Voltar para a raspadinha</button></div>
+  </div>
+</div>
+
+<!-- ================= DIGITAR ================= -->
+<div class="sobre" id="mDig">
+  <div class="caixa">
+    <div class="dig-topo">
+      <span class="emoji fig" id="digFig"></span>
+      <button class="bt azul" onclick="falar(falaAtual(),true)">🔊 Ouvir</button>
+      <span class="instr" id="digInstr"></span>
+    </div>
+    <div class="visor" id="visor"></div>
+    <div class="teclado" id="teclado"></div>
+    <div class="resultado" id="digRes"></div>
+    <div class="botoes" id="digBotoes">
+      <button class="bt branco" onclick="fechar('mDig')">⬅️ Voltar</button>
+      <button class="bt amarelo" onclick="fechar('mDig');abrirLousa()">🖍️ Escrever na lousa</button>
+      <button class="bt verde" onclick="prontoDigitar()" style="font-size:22px;padding:12px 30px">✅ Pronto!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LOUSA ================= -->
+<div id="mLousa">
+  <div class="lousa-barra">
+    <span class="emoji fig" id="lousaFig"></span>
+    <button class="bt azul" onclick="falar(falaAtual(),true)">🔊</button>
+    <div class="sep"></div>
+    <button class="cor sel" data-c="#ffffff" style="background:#ffffff"></button>
+    <button class="cor" data-c="#ffe066" style="background:#ffe066"></button>
+    <button class="cor" data-c="#ff9ec4" style="background:#ff9ec4"></button>
+    <button class="cor" data-c="#8fd3ff" style="background:#8fd3ff"></button>
+    <button class="cor" data-c="#a6f4a6" style="background:#a6f4a6"></button>
+    <div class="sep"></div>
+    <button class="esp-t" data-w="6"><i style="width:8px;height:8px"></i></button>
+    <button class="esp-t sel" data-w="12"><i style="width:14px;height:14px"></i></button>
+    <button class="esp-t" data-w="22"><i style="width:22px;height:22px"></i></button>
+    <div class="sep"></div>
+    <button class="bt branco" id="btBorr" onclick="borracha()">🧽 Borracha</button>
+    <button class="bt branco" onclick="desfazer()">↩️ Desfazer</button>
+    <button class="bt branco" onclick="limparLousa()">🗑️ Limpar</button>
+    <button class="bt branco" onclick="quadro.classList.toggle('pauta')">📏 Linhas</button>
+    <div class="sep"></div>
+    <button class="bt amarelo" id="btLDig" onclick="fecharLousa();abrirDigitar()">⌨️ Digitar</button>
+    <button class="bt branco" onclick="fecharLousa()">⬅️ Voltar</button>
+    <button class="bt verde" onclick="prontoLousa()" style="font-size:19px">✅ Pronto!</button>
+  </div>
+  <div class="quadro pauta" id="quadro">
+    <canvas id="lousaCv"></canvas>
+    <div class="lousa-res" id="lousaRes"></div>
+  </div>
+</div>
+
+<!-- ================= COMO JOGAR ================= -->
+<div class="sobre" id="mAjuda">
+  <div class="caixa">
+    <h3>❓ Como jogar</h3>
+    <div class="ajuda">
+      <h4>📖 Raspadinha da Leitura</h4>
+      <ol>
+        <li><b>Escolha</b> o que vai treinar: letras, tipos de sílabas, palavras, frases ou uma ortografia.</li>
+        <li><b>Raspe</b> a área prateada com o dedo ou com o mouse até aparecer o que está escondido.</li>
+        <li><b>Leia em voz alta!</b> Nas ortografias, a parte em <span class="dest" style="font-weight:700">vermelho</span> é o que estamos estudando. Nas palavras separadas por sílabas, cada sílaba tem uma cor.</li>
+        <li>Quando conseguir ler, toque em <b>🖼️ Ver imagens</b> e escolha a imagem certa.</li>
+        <li>Acertou? Ganha uma ⭐! Errou? Leia de novo e tente outra vez.</li>
+        <li>Em alguns temas a pergunta é diferente: por exemplo, se o nome é próprio ou comum, ou se a palavra fala do passado ou do futuro.</li>
+      </ol>
+      <h4>✍️ Raspadinha da Escrita</h4>
+      <ol>
+        <li>Agora a <b>imagem</b> fica escondida. Raspe para descobrir a figura.</li>
+        <li>Toque em <b>✍️ Escrever</b> e escreva do seu jeito: <b>⌨️ digitando</b> nas letras grandes da tela ou <b>🖍️ na lousa</b> com o dedo.</li>
+        <li>Em <b>Letras</b>, escreva a primeira letra do nome da figura. Em <b>Sílabas</b>, a primeira sílaba.</li>
+        <li>Quando aparecer <b>🔊</b> no lugar da figura, é ditado: escute e escreva.</li>
+        <li>Toque em <b>✅ Pronto!</b> para comparar a sua escrita com a palavra. Cada tentativa vale: não existe errado, existe aprender!</li>
+        <li>Em <b>✍️ Letras cursivas</b>, aparece a letra (ex.: A a) e a criança escreve na lousa a letra cursiva <b>maiúscula e minúscula</b>. A <b>professora</b> confere e toca em <b>✅ Está certo</b> ou <b>❌ Vamos treinar mais</b>.</li>
+        <li>No fim, aparecem <b>todas as escritas da criança</b>, para a professora observar a hipótese de escrita.</li>
+      </ol>
+      <h4>🔘 Botões</h4>
+      <ol>
+        <li><b>🔊 Ouvir</b> lê em voz alta, <b>🔄 Raspar de novo</b> cobre tudo outra vez.</li>
+        <li><b>🗣️ Voz</b> liga ou desliga a voz que fala sozinha durante o jogo (o botão <b>🔊 Ouvir</b> continua funcionando quando você toca nele).</li>
+      </ol>
+    </div>
+    <div class="botoes"><button class="bt" onclick="fechar('mAjuda')">Entendi! 👍</button></div>
+  </div>
+</div>
+
+<!-- ================= FAMÍLIAS SILÁBICAS ================= -->
+<div class="sobre" id="mFam">
+  <div class="caixa">
+    <h3>Qual família silábica?</h3>
+    <div class="familias" id="familias"></div>
+    <div class="botoes"><button class="bt branco" onclick="fechar('mFam')">Cancelar</button></div>
+  </div>
+</div>
+
+<!-- ================= FIM ================= -->
+<div class="sobre" id="mFim">
+  <div class="caixa fim">
+    <div class="grande emoji">🏆</div>
+    <h3>Parabéns!</h3>
+    <p id="fimTxt"></p>
+    <div class="botoes">
+      <button class="bt" onclick="fechar('mFim');iniciar(ultimo.id,ultimo.fam)">🔁 Jogar de novo</button>
+      <button class="bt amarelo" onclick="fechar('mFim');irMenu()">🏠 Menu</button>
+    </div>
+    <div class="registro" id="registro">
+      <h4>📋 Escritas da criança</h4>
+      <div class="reg-grade" id="regGrade"></div>
+    </div>
+  </div>
+</div>
+
+<canvas id="confete"></canvas>
+
+<script>
+/* =====================================================================
+   DADOS  —  formato: PALAVRA|parte destacada (ou palavra-guia)|emoji|tipo ; ...
+   ===================================================================== */
+function L(s){return s.trim().split(/\s*;\s*/).filter(Boolean).map(x=>{const p=x.split('|');return {w:p[0].trim(),h:(p[1]||'').trim(),e:(p[2]||'').trim(),t:(p[3]||'').trim()};});}
+
+const LETRAS = L(`A|abelha|🐝;B|bola|⚽;C|casa|🏠;D|dado|🎲;E|elefante|🐘;F|foca|🦭;G|gato|🐱;H|hipopótamo|🦛;I|ilha|🏝️;J|jacaré|🐊;K|kiwi|🥝;L|leão|🦁;M|macaco|🐒;N|navio|🚢;O|ovo|🥚;P|pato|🦆;Q|queijo|🧀;R|rato|🐀;S|sapo|🐸;T|tomate|🍅;U|uva|🍇;V|vaca|🐄;W|waffle|🧇;X|xícara|☕;Y|yakisoba|🍜;Z|zebra|🦓`);
+
+const SILABAS = L(`BA|banana|🍌;BE|bebê|👶;BI|bicicleta|🚲;BO|bola|⚽;BU|bule|🫖;
+CA|casa|🏠;CO|coelho|🐰;
+DA|dado|🎲;DE|dedo|☝️;DI|dinossauro|🦕;DO|dois|2️⃣;DU|ducha|🚿;
+FA|fada|🧚‍♀️;FE|feijão|🫘;FI|fita|🎀;FO|foca|🦭;
+GA|gato|🐱;GE|gelo|🧊;GI|girafa|🦒;GO|gorila|🦍;
+JA|jacaré|🐊;JI|jiboia|🐍;JO|joaninha|🐞;JU|judô|🥋;
+LA|laranja|🍊;LE|leão|🦁;LI|livro|📖;LO|lobo|🐺;LU|lua|🌙;
+MA|macaco|🐒;ME|meia|🧦;MI|milho|🌽;MO|moto|🏍️;MU|mundo|🌎;
+NA|navio|🚢;NE|neve|❄️;NO|noiva|👰‍♀️;NU|nuvem|☁️;
+PA|pato|🦆;PE|pera|🍐;PI|pipa|🪁;PO|polvo|🐙;PU|pudim|🍮;
+RA|rato|🐀;RE|relógio|⏰;RI|rinoceronte|🦏;RO|rosa|🌹;RU|rua|🛣️;
+SA|sapo|🐸;SE|sereia|🧜‍♀️;SI|sino|🔔;SO|sol|☀️;SU|suco|🧃;
+TA|tartaruga|🐢;TE|telefone|☎️;TI|tigre|🐯;TO|tomate|🍅;TU|tubarão|🦈;
+VA|vaca|🐄;VE|vela|🕯️;VI|violino|🎻;VO|vovó|👵;VU|vulcão|🌋;
+XA|xampu|🧴;XI|xícara|☕;ZE|zebra|🦓`);
+
+const INVERSAS = L(`AR|árvore|🌳;ES|esquilo|🐿️;AL|alface|🥬;UR|urso|🐻;AN|anjo|👼;AM|ambulância|🚑;IM|ímã|🧲;UN|unha|💅;ON|onda|🌊;OS|ostra|🦪;IN|inseto|🐛;AS|aspirador|🧹;ER|ervilha|🫛;AL|alho|🧄`).filter(x=>x.h!=='aspirador'&&x.h!=='alho');
+
+const CVC = L(`POR|porco|🐷;MAR|martelo|🔨;SOL|sol|☀️;COR|corda|🪢;TAR|tartaruga|🐢;BOR|borboleta|🦋;CAR|carro|🚗;PAS|pastel|🥟;VEN|vento|🌬️;LAN|lanterna|🔦;TAM|tambor|🥁;BAL|balde|🪣;CAS|castelo|🏰;MOS|mosca|🪰;FOR|formiga|🐜;POL|polvo|🐙;TOR|torta|🥧;BAR|barco|⛵;PER|perna|🦵;PAN|panda|🐼;MAN|manga|🥭;BOM|bomba|💣;CER|cereja|🍒`).filter(x=>x.w!=='CER');
+
+const CCV = L(`PRA|prato|🍽️;BRA|braço|💪;CLI|clipe|📎;TRI|triângulo|🔺;PLA|planeta|🪐;FLA|flamingo|🦩;CRO|crocodilo|🐊;DRA|dragão|🐉;GRI|grilo|🦗;TRA|trator|🚜;TRE|trevo|☘️;BLU|blusa|👚;BRÓ|brócolis|🥦;PRE|presente|🎁;GLO|globo|🌐;CRI|criança|🧒;FRI|frio|🥶;PRO|professora|👩‍🏫`);
+
+const MONO = L(`PÉ||🦶;SOL||☀️;MAR||🌊;FLOR||🌸;PÃO||🍞;MÃO||✋;LUZ||💡;BOI||🐂;REI||🤴;CÉU||🌌;MEL||🍯;CRUZ||✝️;TREM||🚂;PAI||👨‍👧;MÃE||👩‍👧;GIZ||🖍️;NOZ||🌰;CHÁ||🍵;LÃ||🧶;NÓ||🪢`);
+const DISS = L(`CA-SA||🏠;BO-LA||⚽;PA-TO||🦆;GA-TO||🐱;SA-PO||🐸;VA-CA||🐄;FO-CA||🦭;U-VA||🍇;O-VO||🥚;PE-RA||🍐;DA-DO||🎲;BO-LO||🎂;LU-A||🌙;MA-LA||🧳;PI-PA||🪁;SI-NO||🔔;MO-TO||🏍️;VE-LA||🕯️;FA-DA||🧚‍♀️;RO-SA||🌹`);
+const TRISS = L(`PA-NE-LA||🍲;CA-VA-LO||🐴;BO-NE-CA||🪆;MA-CA-CO||🐒;SA-PA-TO||👞;BA-NA-NA||🍌;GA-LI-NHA||🐔;JA-NE-LA||🪟;TO-MA-TE||🍅;CE-NOU-RA||🥕;GI-RA-FA||🦒;CA-MI-SA||👕;CO-E-LHO||🐰;MO-CHI-LA||🎒;ES-QUI-LO||🐿️;CA-DEI-RA||🪑;PA-LHA-ÇO||🤡;CO-RU-JA||🦉;CA-ME-LO||🐫;PI-PO-CA||🍿`);
+const POLI = L(`BOR-BO-LE-TA||🦋;BI-CI-CLE-TA||🚲;A-BA-CA-XI||🍍;TAR-TA-RU-GA||🐢;CHO-CO-LA-TE||🍫;DI-NOS-SAU-RO||🦕;E-LE-FAN-TE||🐘;HI-PO-PÓ-TA-MO||🦛;MA-CAR-RÃO||🍝;TE-LE-FO-NE||☎️;MI-CRO-FO-NE||🎤;JO-A-NI-NHA||🐞;RI-NO-CE-RON-TE||🦏;CRO-CO-DI-LO||🐊;A-BA-CA-TE||🥑;HE-LI-CÓP-TE-RO||🚁;BE-RIN-JE-LA||🍆;COM-PU-TA-DOR||💻;AM-BU-LÂN-CI-A||🚑;GUAR-DA-CHU-VA||☂️`).filter(x=>x.w!=='MA-CAR-RÃO');
+
+const SIMPLES = L(`SAPO||🐸;SUCO||🧃;BOLA||⚽;FOCA||🦭;GATO||🐱;PATO||🦆;VACA||🐄;MALA||🧳;DADO||🎲;BOLO||🎂;LOBO||🐺;MAPA||🗺️;FADA||🧚‍♀️;PIPA||🪁;SINO||🔔;CAMA||🛏️;RATO||🐀;MOTO||🏍️;VELA||🕯️;FOGO||🔥;LATA||🥫;FACA||🔪;PERA||🍐;CASA||🏠;DEDO||☝️;LUVA||🧤;ROSA||🌹;BOTA||👢;GELO||🧊;COPO||🥛;PENA||🪶;BALA||🍬;RODA||🛞;COCO||🥥;LUPA||🔍;SOPA||🍲;FITA||🎀;BULE||🫖;VASO||🏺`);
+
+const COMPLEXAS = L(`BORBOLETA||🦋;DINOSSAURO||🦕;BICICLETA||🚲;HELICÓPTERO||🚁;CHOCOLATE||🍫;TARTARUGA||🐢;COMPUTADOR||💻;GUARDA-CHUVA||☂️;HIPOPÓTAMO||🦛;RINOCERONTE||🦏;CROCODILO||🐊;JOANINHA||🐞;ELEFANTE||🐘;GIRASSOL||🌻;PIRULITO||🍭;CAMINHÃO||🚚;MICROFONE||🎤;TELEFONE||☎️;AMBULÂNCIA||🚑;FLAMINGO||🦩;CANGURU||🦘;ESQUILO||🐿️;PINGUIM||🐧;GOLFINHO||🐬;VASSOURA||🧹;PALHAÇO||🤡;BRÓCOLIS||🥦;SANDUÍCHE||🥪;TEMPESTADE||⛈️;ACAMPAMENTO||🏕️;IMPRESSORA||🖨️;BERINJELA||🍆;MOCHILA||🎒;DIAMANTE||💎;GALINHA||🐔;FOGUETE||🚀;MOSQUITO||🦟;HAMBÚRGUER||🍔;LANTERNA||🔦;TROMPETE||🎺;VIOLINO||🎻;CACHORRO||🐶`);
+
+/* palavras parecidas: PALAVRA|par|emoji */
+const PARECIDAS = L(`PATO|POTE|🦆;POTE|PATO|🫙;FACA|VACA|🔪;VACA|FACA|🐄;BOLA|BOLO|⚽;BOLO|BOLA|🎂;GATO|GALO|🐱;GALO|GATO|🐓;MALA|MAPA|🧳;MAPA|MALA|🗺️;PERA|PENA|🍐;PENA|PERA|🪶;FOCA|BOCA|🦭;BOCA|FOCA|👄;SAPO|SOPA|🐸;SOPA|SAPO|🍲;DADO|DEDO|🎲;DEDO|DADO|☝️;CASA|CAMA|🏠;CAMA|CASA|🛏️;COCO|COPO|🥥;COPO|COCO|🥛;ROSA|RODA|🌹;RODA|ROSA|🛞;FADA|FACA|🧚‍♀️`);
+
+const FRASES_S = L(`O GATO DORME.||🐱💤;O SOL BRILHA.||☀️✨;A CHUVA CAI.||🌧️💧;O BEBÊ CHORA.||👶😭;O PEIXE NADA.||🐟🌊;A MENINA LÊ.||👧📖;O MENINO CORRE.||👦🏃‍♂️;O PÁSSARO VOA.||🐦☁️;A ABELHA FAZ MEL.||🐝🍯;O MACACO COME BANANA.||🐒🍌;O CARRO É RÁPIDO.||🚗💨;O CACHORRO ROI O OSSO.||🐶🦴;A VOVÓ FAZ BOLO.||👵🎂;O PATO BEBE ÁGUA.||🦆💧`);
+const FRASES_C = L(`A MENINA ENCONTROU UMA BORBOLETA NO JARDIM.||👧🦋🌷;O MENINO ANDA DE BICICLETA NO PARQUE.||👦🚲🌳;O GATO BEBEU O LEITE DA TIGELA.||🐱🥛🥣;A FAMÍLIA FOI À PRAIA NO DOMINGO.||👨‍👩‍👧🏖️;O CACHORRO CORREU ATRÁS DA BOLA.||🐶⚽💨;A PROFESSORA LEU UMA HISTÓRIA PARA A TURMA.||👩‍🏫📖👧👦;O AVIÃO VOOU ACIMA DAS NUVENS.||✈️☁️☁️;O MACACO SUBIU NA ÁRVORE PARA PEGAR A BANANA.||🐒🌳🍌;A ABELHA VOOU ATÉ A FLOR AMARELA.||🐝🌼;O BOMBEIRO APAGOU O FOGO DA CASA.||👨‍🚒🔥🏠;O VOVÔ PLANTOU UMA ÁRVORE NO QUINTAL.||👴🌱🏡;A MENINA TOMOU SORVETE DE MORANGO.||👧🍦🍓`);
+
+/* ---------- ORTOGRAFIA ---------- */
+const ORTO = [
+ {id:'o1',nome:'S final',ic:'🐍',itens:L(`COSTURA|COS|🧵;BOSQUE|BOS|🌲;FOGOS|GOS|🎆;FADAS|DAS|🧚‍♀️🧚‍♀️;BASQUETE|BAS|🏀;DENTES|TES|🦷🦷;BISCOITO|BIS|🍪;VÍRUS|RUS|🦠;PATOS|TOS|🦆🦆;BOLOS|LOS|🎂🎂;CASTELO|CAS|🏰;BOLAS|LAS|⚽⚽;LESMA|LES|🐌;CACTUS|TUS|🌵;MOSCA|MOS|🪰;DADOS|DOS|🎲🎲`)},
+ {id:'o2',nome:'AN e AM',ic:'🐼',itens:L(`PANDA|PAN|🐼;LÂMPADA|LÂM|💡;MANGA|MAN|🥭;CANGURU|CAN|🦘;ANJO|AN|👼;SANDUÍCHE|SAN|🥪;TAMBOR|TAM|🥁;ELEFANTE|FAN|🐘;LANTERNA|LAN|🔦;GANCHO|GAN|🪝;LARANJA|RAN|🍊;VAMPIRO|VAM|🧛‍♂️;AMBULÂNCIA|AM|🚑;BAMBU|BAM|🎋;DANÇA|DAN|💃;BANDEIRA|BAN|🚩`)},
+ {id:'o3',nome:'R e RR',ic:'🐀',itens:L(`RATO|RA|🐀;RELÓGIO|RE|⏰;ROSA|RO|🌹;RINOCERONTE|RI|🦏;PERA|RA|🍐;COROA|RO|👑;PIRULITO|RU|🍭;GIRAFA|RA|🦒;CENOURA|RA|🥕;ARANHA|RA|🕷️;CARRO|RRO|🚗;GARRAFA|RRA|🍾;TORRE|RRE|🗼;SORRISO|RRI|😁;CACHORRO|RRO|🐶;TERRA|RRA|🌍`)},
+ {id:'o4',nome:'QU e GU',ic:'🧀',itens:L(`QUEIJO|QUEI|🧀;ESQUILO|QUI|🐿️;RAQUETE|QUE|🎾;QUADRO|QUA|🖼️;MOSQUITO|QUI|🦟;ARQUEIRO|QUEI|🏹;PARQUE|QUE|🛝;QUADRADO|QUA|🟥;GUITARRA|GUI|🎸;FOGUEIRA|GUEI|🔥;GUARDA-CHUVA|GUAR|☂️;GUEPARDO|GUE|🐆;HAMBÚRGUER|GUER|🍔;ÁGUA|GUA|💧;PINGUIM|GUIM|🐧;GUINDASTE|GUIN|🏗️`)},
+ {id:'o5',nome:'M antes de P e B',ic:'🥁',itens:L(`TAMBOR|TAM|🥁;LÂMPADA|LÂM|💡;VAMPIRO|VAM|🧛‍♂️;AMBULÂNCIA|AM|🚑;POMBA|POM|🕊️;BOMBA|BOM|💣;CAMPO|CAM|🌾;TEMPESTADE|TEM|⛈️;COMPUTADOR|COM|💻;TROMPETE|TROM|🎺;CAMBALHOTA|CAM|🤸;ACAMPAMENTO|CAM|🏕️;BAMBU|BAM|🎋;XAMPU|XAM|🧴;SOMBRINHA|SOM|☂️;IMPRESSORA|IM|🖨️`)},
+ {id:'o6',nome:'S, SS, C e Ç',ic:'🍎',itens:L(`SAPO|SA|🐸;SOL|SOL|☀️;SINO|SI|🔔;SUCO|SU|🧃;PÁSSARO|SSA|🐦;OSSO|SSO|🦴;PÊSSEGO|SSE|🍑;VASSOURA|SSOU|🧹;CENOURA|CE|🥕;CEBOLA|CE|🧅;CIRCO|CIR|🎪;BICICLETA|CI|🚲;PALHAÇO|ÇO|🤡;CORAÇÃO|ÇÃO|❤️;MAÇÃ|ÇÃ|🍎;CALÇA|ÇA|👖`)},
+ {id:'o7',nome:'G e J',ic:'🦒',itens:L(`GATO|GA|🐱;GORILA|GO|🦍;GELO|GE|🧊;GIRAFA|GI|🦒;LAGARTA|GAR|🐛;TIGELA|GE|🥣;GIRASSOL|GI|🌻;GOLFINHO|GOL|🐬;JACARÉ|JA|🐊;JIBOIA|JI|🐍;JOANINHA|JO|🐞;JUDÔ|JU|🥋;BERINJELA|JE|🍆;JOIA|JOI|💎;CEREJA|JA|🍒;JANELA|JA|🪟`)},
+ {id:'o8',nome:'S com som de Z',ic:'🏠',itens:L(`CASA|SA|🏠;VASO|SO|🏺;MÚSICA|SI|🎵;PRESENTE|SEN|🎁;TESOURA|SOU|✂️;MUSEU|SEU|🏛️;CAMISA|SA|👕;BLUSA|SA|👚;RAPOSA|SA|🦊;CASACO|SA|🧥;GASOLINA|SO|⛽;BESOURO|SOU|🪲;CASAMENTO|SA|💒;ROSA|SA|🌹;TESOURO|SOU|💰`)},
+ {id:'o9',nome:'CH, LH e NH',ic:'🐝',itens:L(`CHAVE|CHA|🔑;CHUVA|CHU|🌧️;CHOCOLATE|CHO|🍫;MOCHILA|CHI|🎒;CACHORRO|CHOR|🐶;ABELHA|LHA|🐝;COLHER|LHER|🥄;BILHETE|LHE|🎟️;COELHO|LHO|🐰;MILHO|LHO|🌽;ARANHA|NHA|🕷️;MINHOCA|NHO|🪱;DINHEIRO|NHEI|💵;CAMINHÃO|NHÃO|🚚;GALINHA|NHA|🐔;GOLFINHO|NHO|🐬`)},
+ {id:'o10',nome:'Encontros com L ou R',ic:'🐉',itens:L(`PRATO|PRA|🍽️;PLACA|PLA|🪧;BLUSA|BLU|👚;CROCODILO|CRO|🐊;BRAÇO|BRA|💪;FLOR|FLOR|🌸;CLIPE|CLI|📎;FLAMINGO|FLA|🦩;PRESENTE|PRE|🎁;TREM|TREM|🚂;DRAGÃO|DRA|🐉;GRILO|GRI|🦗;TRATOR|TRA|🚜;LIVRO|VRO|📖;BRÓCOLIS|BRÓ|🥦;PLANETA|PLA|🪐`)},
+ {id:'o11',nome:'Ditongos',ic:'🐟',itens:L(`PEIXE|PEI|🐟;BEIJO|BEI|💋;BOI|BOI|🐂;LEITE|LEI|🥛;CAIXA|CAI|📦;COUVE|COU|🥬;MEIA|MEI|🧦;PAI|PAI|👨‍👧;REI|REI|🤴;SAIA|SAI|👗;RAIO|RAI|⚡;MAIÔ|MAI|🩱;ROUPA|ROU|👕;CHAPÉU|PÉU|🎩;NOIVA|NOI|👰‍♀️;TEIA|TEI|🕸️`)},
+ {id:'o12',nome:'E com som de I e O com som de U',ic:'🥚',ultimo:true,itens:L(`DENTE|TE|🦷;TELEFONE|NE|☎️;NEVE|VE|❄️;ALFACE|CE|🥬;CREME|ME|🧴;SORVETE|TE|🍦;TOMATE|TE|🍅;MICROFONE|NE|🎤;GATO|TO|🐱;BOLO|LO|🎂;SAPO|PO|🐸;LOBO|BO|🐺;MACACO|CO|🐒;OVO|VO|🥚;DADO|DO|🎲;SINO|NO|🔔`)},
+ {id:'o13',nome:'H inicial',ic:'🚁',itens:L(`HIPOPÓTAMO|HI|🦛;HELICÓPTERO|HE|🚁;HAMBÚRGUER|HAM|🍔;HOSPITAL|HOS|🏥;HOMEM|HO|👨;HOTEL|HO|🏨;HORTA|HOR|🥬;HERÓI|HE|🦸‍♂️;HORTELÃ|HOR|🌿;HIPISMO|HI|🏇;HISTÓRIA|HIS|📚;HORA|HO|🕐;HIGIENE|HI|🧼`)},
+ {id:'o14',nome:'Acentuação',ic:'☕',itens:L(`CAFÉ|FÉ|☕;SOFÁ|FÁ|🛋️;JACARÉ|RÉ|🐊;ÔNIBUS|Ô|🚌;BEBÊ|BÊ|👶;PÁSSARO|PÁS|🐦;MÚSICA|MÚ|🎵;ÁRVORE|ÁR|🌳;PÉ|PÉ|🦶;BÚSSOLA|BÚS|🧭;ÓCULOS|Ó|👓;LÁPIS|LÁ|✏️;TÊNIS|TÊ|👟;ÍMÃ|Í|🧲;TÁXI|TÁ|🚕;ROBÔ|BÔ|🤖`)},
+ {id:'o15',nome:'Nome próprio e nome comum',ic:'👧',caso:true,
+   perg:'Essa palavra é um nome próprio ou um nome comum?',
+   duas:[['p','👤','Nome próprio','(nome de pessoa, com letra maiúscula)'],['c','📦','Nome comum','(nome de coisa, animal…)']],
+   itens:L(`Ana|A||p;abelha|a||c;Bruno|B||p;bola|b||c;Carla|C||p;cavalo|c||c;Davi|D||p;dado|d||c;Eva|E||p;elefante|e||c;Fernando|F||p;foca|f||c;Gabi|G||p;gato|g||c;João|J||p;jacaré|j||c`)},
+ {id:'o16',nome:'Til e nasalização',ic:'🎈',itens:L(`MÃO|MÃO|✋;MAÇÃ|ÇÃ|🍎;BALÃO|LÃO|🎈;AVIÃO|ÃO|✈️;LÃ|LÃ|🧶;LIMÕES|MÕES|🍋🍋🍋;PIMENTÃO|TÃO|🫑;CAMINHÃO|NHÃO|🚚;TUBARÃO|RÃO|🦈;PONTE|PON|🌉;MUNDO|MUN|🌎;VENTO|VEN|🌬️;PINTO|PIN|🐤;LÍNGUA|LÍN|👅;ONDA|ON|🌊;DENTE|DEN|🦷`)},
+ {id:'o17',nome:'T e D',ic:'🐯',itens:L(`TOMATE|TO|🍅;TIGRE|TI|🐯;TARTARUGA|TAR|🐢;TELEFONE|TE|☎️;TUBARÃO|TU|🦈;TAMBOR|TAM|🥁;TESOURA|TE|✂️;TÁXI|TÁ|🚕;DADO|DA|🎲;DEDO|DE|☝️;DINOSSAURO|DI|🦕;DENTE|DEN|🦷;DRAGÃO|DRA|🐉;DIAMANTE|DI|💎;DINHEIRO|DI|💵;DESERTO|DE|🏜️`)},
+ {id:'o18',nome:'P e B',ic:'🦋',itens:L(`PATO|PA|🦆;PERA|PE|🍐;PIPA|PI|🪁;POLVO|POL|🐙;PÃO|PÃO|🍞;PEIXE|PEI|🐟;PORCO|POR|🐷;PUDIM|PU|🍮;BOLA|BO|⚽;BALEIA|BA|🐳;BICICLETA|BI|🚲;BEBÊ|BE|👶;BORBOLETA|BOR|🦋;BANANA|BA|🍌;BÚSSOLA|BÚS|🧭;BEIJO|BEI|💋`)},
+ {id:'o19',nome:'V e F',ic:'🐄',itens:L(`VACA|VA|🐄;VELA|VE|🕯️;VULCÃO|VUL|🌋;VASSOURA|VAS|🧹;VESTIDO|VES|👗;VOVÓ|VO|👵;VIOLINO|VI|🎻;UVA|VA|🍇;FADA|FA|🧚‍♀️;FOGO|FO|🔥;FOCA|FO|🦭;FEIJÃO|FEI|🫘;FITA|FI|🎀;FORMIGA|FOR|🐜;FOGUETE|FO|🚀;GARFO|FO|🍴`)},
+ /* ----- novas ----- */
+ {id:'o20',nome:'X e CH',ic:'🍍',novo:1,itens:L(`XÍCARA|X|☕;PEIXE|X|🐟;CHAVE|CH|🔑;MOCHILA|CH|🎒;XAMPU|X|🧴;ABACAXI|X|🍍;CAIXA|X|📦;LIXO|X|🗑️;BRUXA|X|🧙‍♀️;CHUVA|CH|🌧️;CHOCOLATE|CH|🍫;CHINELO|CH|🩴;BOLACHA|CH|🍪;XADREZ|X|♟️;CACHORRO|CH|🐶`)},
+ {id:'o21',nome:'X com diferentes sons',ic:'🚕',novo:1,itens:L(`TÁXI|X|🚕;BOXE|X|🥊;SAXOFONE|X|🎷;XÍCARA|X|☕;XADREZ|X|♟️;ABACAXI|X|🍍;PEIXE|X|🐟;EXÉRCITO|X|;EXAME|X|;EXPLOSÃO|X|💥;EXTINTOR|X|🧯;LIXO|X|🗑️;PRÓXIMO|X|`)},
+ {id:'o22',nome:'L e U no final da sílaba',ic:'☀️',novo:1,ultimo:true,itens:L(`SOL|L|☀️;PAPEL|L|📄;CHAPÉU|U|🎩;DEGRAU|U|;ANEL|L|💍;BALDE|L|🪣;CALÇA|L|👖;MEL|L|🍯;CARNAVAL|L|;ALFACE|L|🥬;POLVO|L|🐙;PASTEL|L|🥟;CÉU|U|🌌;PNEU|U|🛞;MUSEU|U|🏛️;FUTEBOL|L|⚽`)},
+ {id:'o23',nome:'S e Z',ic:'🦓',novo:1,itens:L(`PRINCESA|S|👸;TESOURA|S|✂️;CASA|S|🏠;RAPOSA|S|🦊;BLUSA|S|👚;ROSA|S|🌹;GASOLINA|S|⛽;BELEZA|Z|;AMIZADE|Z|;ZEBRA|Z|🦓;AZEITONA|Z|🫒;AZUL|Z|🔵;ZERO|Z|0️⃣;DOZE|Z|;VASO|S|🏺`)},
+ {id:'o24',nome:'R no final da sílaba',ic:'🐢',novo:1,itens:L(`PORTA|R|🚪;BARCO|R|⛵;TARTARUGA|R|🐢;GARFO|R|🍴;MAR|R|🌊;FLOR|R|🌸;CORDA|R|🪢;BORBOLETA|R|🦋;MARTELO|R|🔨;PORCO|R|🐷;CIRCO|R|🎪;ÁRVORE|R|🌳;TORTA|R|🥧;COLHER|R|🥄;SORVETE|R|🍦;CARTA|R|✉️`)},
+ {id:'o25',nome:'N no final da sílaba',ic:'🌉',novo:1,itens:L(`PONTE|N|🌉;TINTA|N|🎨;ONÇA|N|🐆;DENTE|N|🦷;PANDA|N|🐼;VENTO|N|🌬️;MUNDO|N|🌎;ONDA|N|🌊;ANJO|N|👼;LANTERNA|N|🔦;ELEFANTE|N|🐘;CANGURU|N|🦘;SANDUÍCHE|N|🥪;BANDEIRA|N|🚩;INSETO|N|🐛;CENTOPEIA|N|🐛`).filter(x=>x.w!=='CENTOPEIA')},
+ {id:'o26',nome:'C e QU',ic:'🐴',novo:1,itens:L(`CAVALO|C|🐴;QUEIJO|QU|🧀;COELHO|C|🐰;CAMA|C|🛏️;COPO|C|🥛;CORUJA|C|🦉;CAMELO|C|🐫;MACACO|C|🐒;CUECA|C|🩲;ESQUILO|QU|🐿️;RAQUETE|QU|🎾;MOSQUITO|QU|🦟;PARQUE|QU|🎠;PERIQUITO|QU|;ARQUEIRO|QU|🏹;QUIABO|QU|`)},
+ {id:'o27',nome:'G e GU',ic:'🎸',novo:1,itens:L(`GATO|G|🐱;GUITARRA|GU|🎸;GOTA|G|💧;GUERREIRO|GU|;GORILA|G|🦍;GALO|G|🐓;FOGUEIRA|GU|🔥;FOGUETE|GU|🚀;ÁGUIA|GU|🦅;GUEPARDO|GU|🐆;GOL|G|🥅;GARRAFA|G|🍾;PINGUIM|GU|🐧;LAGOSTA|G|🦞;FORMIGA|G|🐜;GALINHA|G|🐔`)},
+ {id:'o28',nome:'C e G',ic:'🐓',novo:1,itens:L(`CAVALO|C|🐴;GALO|G|🐓;CARRO|C|🚗;GARRAFA|G|🍾;COPO|C|🥛;GOLFINHO|G|🐬;CORAÇÃO|C|❤️;GORILA|G|🦍;CAMELO|C|🐫;GOTA|G|💧;FOCA|C|🦭;FOGO|G|🔥;MACACO|C|🐒;MAGO|G|🧙‍♂️;COLA|C|;GOLA|G|`)},
+ {id:'o29',nome:'M e N',ic:'🚢',novo:1,itens:L(`MALA|M|🧳;NAVIO|N|🚢;NOTA|N|🎵;MACACO|M|🐒;NARIZ|N|👃;MEIA|M|🧦;NUVEM|N|☁️;MOTO|M|🏍️;NOVE|N|9️⃣;MILHO|M|🌽;MÃO|M|✋;NEVE|N|❄️;MAÇÃ|M|🍎;NOIVA|N|👰‍♀️;NATA|N|;MOLA|M|`)},
+ {id:'o30',nome:'ÃO e AM no final das palavras',ic:'⏳',novo:1,ultimo:true,
+   perg:'Essa palavra fala de algo que JÁ ACONTECEU ou que AINDA VAI ACONTECER?',
+   duas:[['pas','🕰️','Já aconteceu','(passado: termina com AM)'],['fut','🚀','Ainda vai acontecer','(futuro: termina com ÃO)']],
+   itens:L(`COMERAM|AM||pas;COMERÃO|ÃO||fut;BRINCARAM|AM||pas;BRINCARÃO|ÃO||fut;CANTARAM|AM||pas;CANTARÃO|ÃO||fut;PULARAM|AM||pas;PULARÃO|ÃO||fut;DANÇARAM|AM||pas;DANÇARÃO|ÃO||fut;CORRERAM|AM||pas;CORRERÃO|ÃO||fut;NADARAM|AM||pas;NADARÃO|ÃO||fut;PINTARAM|AM||pas;PINTARÃO|ÃO||fut`)},
+ {id:'o31',nome:'ÃO, ÃE e ÕE',ic:'🦁',novo:1,ultimo:true,itens:L(`BALÃO|ÃO|🎈;MÃE|ÃE|👩‍👧;PÃO|ÃO|🍞;LIMÕES|ÕE|🍋🍋🍋;MÃO|ÃO|✋;AVIÃO|ÃO|✈️;LEÃO|ÃO|🦁;CÃES|ÃE|🐕🐕;PÃES|ÃE|🥖🥖;CAMINHÃO|ÃO|🚚;CORAÇÕES|ÕE|❤️❤️;SABÃO|ÃO|🧼;VULCÃO|ÃO|🌋;TUBARÃO|ÃO|🦈;CAMALEÃO|ÃO|🦎;BOTÕES|ÕE|`)},
+ {id:'o32',nome:'Z no final das palavras',ic:'👃',novo:1,ultimo:true,itens:L(`NARIZ|Z|👃;LUZ|Z|💡;ARROZ|Z|🍚;CRUZ|Z|✝️;XADREZ|Z|♟️;GIZ|Z|🖍️;PAZ|Z|☮️;NOZ|Z|🌰;VOZ|Z|🗣️;DEZ|Z|🔟;FELIZ|Z|😊;CHAFARIZ|Z|⛲;RAIZ|Z|;AVESTRUZ|Z|`)},
+ {id:'o33',nome:'IS e IZ',ic:'✏️',novo:1,ultimo:true,itens:L(`LÁPIS|IS|✏️;TÊNIS|IS|👟;PAÍS|ÍS|;NARIZ|IZ|👃;CHAFARIZ|IZ|⛲;GIZ|IZ|🖍️;FELIZ|IZ|😊;ATRIZ|IZ|;JUIZ|IZ|👨‍⚖️;ÍRIS|IS|;RAIZ|IZ|;GRÁTIS|IS|`)},
+ {id:'o34',nome:'ESA e EZA',ic:'👸',novo:1,ultimo:true,itens:L(`PRINCESA|ESA|👸;FRANCESA|ESA|;JAPONESA|ESA|;PORTUGUESA|ESA|;SURPRESA|ESA|😲;SOBREMESA|ESA|;BELEZA|EZA|;RIQUEZA|EZA|💰;TRISTEZA|EZA|😢;LIMPEZA|EZA|;GENTILEZA|EZA|;CERTEZA|EZA|`)},
+ {id:'o35',nome:'ICE e ISSE',ic:'🧓',novo:1,ultimo:true,
+   perg:'Essa palavra é um NOME ou uma AÇÃO?',
+   duas:[['c','📦','É um nome','(termina com ICE)'],['v','🏃','É uma ação','(termina com ISSE)']],
+   itens:L(`VELHICE|ICE||c;BURRICE|ICE||c;MESMICE|ICE||c;MENINICE|ICE||c;CHATICE|ICE||c;MALUQUICE|ICE||c;TOLICE|ICE||c;GULODICE|ICE||c;DORMISSE|ISSE||v;PARTISSE|ISSE||v;SORRISSE|ISSE||v;SUMISSE|ISSE||v;FUGISSE|ISSE||v;ABRISSE|ISSE||v;PEDISSE|ISSE||v;CAÍSSE|ÍSSE||v`)},
+ {id:'o36',nome:'Hiato',ic:'🐰',novo:1,itens:L(`SAÍDA|AÍ|;BAÚ|AÚ|;MOEDA|OE|🪙;COELHO|OE|🐰;PIANO|IA|🎹;LUA|UA|🌙;RUA|UA|🛣️;CANOA|OA|🛶;JOELHO|OE|;TEATRO|EA|🎭;VIOLINO|IO|🎻;CRIANÇA|IA|🧒;DIAMANTE|IA|💎;PAÍS|AÍ|;VIOLÃO|IO|🎸;SAÚDE|AÚ|`)},
+ {id:'o37',nome:'Tritongo',ic:'🗺️',novo:1,itens:L(`PARAGUAI|UAI|;URUGUAI|UAI|;SAGUÃO|UÃO|;ENXAGUOU|UOU|;IGUAIS|UAI|;QUAIS|UAI|;APAZIGUOU|UOU|;DESIGUAIS|UAI|;AVERIGUOU|UOU|;SAGUÕES|UÕE|`)},
+];
+
+const BASE = [
+ {id:'letras',nome:'Letras',ic:'🔤',sub:'A, B, C… do alfabeto',itens:LETRAS,tipo:'letra',unid:'Letra'},
+ {id:'cursiva',nome:'Letras cursivas',ic:'✍️',sub:'Maiúscula e minúscula na lousa',itens:LETRAS,tipo:'cursiva',unid:'Letra',novo:1,soEscrita:1},
+ {id:'silabas',nome:'Sílabas simples (CV)',ic:'🧩',sub:'BA, CA, DA, FA…',itens:SILABAS,tipo:'silaba',unid:'Sílaba'},
+ {id:'inversas',nome:'Sílabas inversas (VC)',ic:'🔁',sub:'AR, ES, AL, UR…',itens:INVERSAS,tipo:'silaba',unid:'Sílaba',novo:1},
+ {id:'cvc',nome:'Sílabas CVC',ic:'🐷',sub:'POR, MAR, SOL, COR…',itens:CVC,tipo:'silaba',unid:'Sílaba',novo:1},
+ {id:'ccv',nome:'Sílabas CCV',ic:'🐉',sub:'PRA, BRA, CLI, TRI…',itens:CCV,tipo:'silaba',unid:'Sílaba',novo:1},
+ {id:'mono',nome:'Monossílabas',ic:'🦶',sub:'PÉ, SOL, MAR, FLOR…',itens:MONO,tipo:'silabada',unid:'Palavra',novo:1},
+ {id:'diss',nome:'Dissílabas',ic:'🏠',sub:'CASA, BOLA, PATO…',itens:DISS,tipo:'silabada',unid:'Palavra',novo:1},
+ {id:'triss',nome:'Trissílabas',ic:'🐴',sub:'PANELA, CAVALO, BONECA…',itens:TRISS,tipo:'silabada',unid:'Palavra',novo:1},
+ {id:'poli',nome:'Polissílabas',ic:'🍍',sub:'BORBOLETA, ABACAXI…',itens:POLI,tipo:'silabada',unid:'Palavra',novo:1},
+ {id:'simples',nome:'Palavras simples',ic:'🐸',sub:'SAPO, BOLA, FOCA…',itens:SIMPLES,tipo:'simples',unid:'Palavra'},
+ {id:'complexas',nome:'Palavras complexas',ic:'🦋',sub:'BORBOLETA, DINOSSAURO…',itens:COMPLEXAS,tipo:'complexa',unid:'Palavra'},
+ {id:'parecidas',nome:'Palavras parecidas',ic:'🔍',sub:'PATO/POTE, FACA/VACA…',itens:PARECIDAS,tipo:'parecida',unid:'Palavra',novo:1},
+];
+const FRASES = [
+ {id:'frs',nome:'Frases simples',ic:'🐱',sub:'O GATO DORME.',itens:FRASES_S,tipo:'frase',unid:'Frase',novo:1},
+ {id:'frc',nome:'Frases complexas',ic:'🦋',sub:'A MENINA ENCONTROU UMA BORBOLETA…',itens:FRASES_C,tipo:'frase',unid:'Frase',novo:1},
+];
+for(let i=ORTO.length-1;i>=0;i--){const o=ORTO[i];if(!o.duas){o.itens=o.itens.filter(x=>x.e);if(!o.itens.length)ORTO.splice(i,1);}}
+ORTO.forEach(o=>{o.tipo='orto';o.unid='Palavra';o.sub=o.itens.length+' palavras';});
+const TODOS = {}; [...BASE,...FRASES,...ORTO].forEach(m=>TODOS[m.id]=m);
+
+/* =====================================================================
+   UTILITÁRIOS
+   ===================================================================== */
+const sem=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+const limpa=it=>modo.tipo==='silabada'?it.w.replace(/-/g,''):it.w;
+const embaralhar=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+function nGraf(e){try{return [...new Intl.Segmenter().segment(e)].length;}catch(_){return Math.max(1,Math.round([...e].length/2));}}
+
+/* =====================================================================
+   MENU
+   ===================================================================== */
+let QTD=20, MODO='leitura', ENTRADA='teclado';
+document.querySelectorAll('.qtd button[data-q]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.qtd button[data-q]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');QTD=+b.dataset.q;});
+document.querySelectorAll('.qtd button[data-e]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.qtd button[data-e]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');ENTRADA=b.dataset.e;});
+function trocarModo(m){
+  MODO=m; document.body.classList.toggle('escrita',m==='escrita');
+  abaL.classList.toggle('sel',m==='leitura'); abaE.classList.toggle('sel',m==='escrita');
+  titulo.textContent = m==='leitura'?'✨ Raspadinha da Leitura ✨':'✨ Raspadinha da Escrita ✨';
+  subtitulo.textContent = m==='leitura'?'Raspe, leia e encontre a imagem!':'Raspe, descubra a imagem e escreva do seu jeito!';
+}
+function cartao(m){
+  const c=document.createElement('button');c.className='cartao'+(m.soEscrita?' so-esc':'');
+  c.innerHTML=`${m.novo?'<span class="novo">NOVO</span>':''}<span class="ic emoji">${m.ic}</span><b>${m.nome}</b><small>${m.sub}</small>`;
+  c.onclick=()=>{ if(m.id==='silabas') return abrirFamilias(); iniciar(m.id); };
+  return c;
+}
+BASE.forEach(m=>gradeBase.appendChild(cartao(m)));
+FRASES.forEach(m=>gradeFrase.appendChild(cartao(m)));
+ORTO.forEach(m=>gradeOrto.appendChild(cartao(m)));
+
+function abrirFamilias(){
+  const fams=[...new Set(SILABAS.map(s=>s.w[0]))];
+  familias.innerHTML='';
+  const t=document.createElement('button');t.className='todas';t.textContent='Todas';t.onclick=()=>{fechar('mFam');iniciar('silabas');};familias.appendChild(t);
+  fams.forEach(f=>{const b=document.createElement('button');b.textContent=f;b.onclick=()=>{fechar('mFam');iniciar('silabas',f);};familias.appendChild(b);});
+  abrir('mFam');
+}
+function abrir(id){document.getElementById(id).classList.add('ativa');}
+function fechar(id){document.getElementById(id).classList.remove('ativa');}
+function telaCheia(){
+  const d=document;
+  if(!d.fullscreenElement&&!d.webkitFullscreenElement){(d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||function(){}).call(d.documentElement);}
+  else{(d.exitFullscreen||d.webkitExitFullscreen).call(d);}
+}
+function entrarTelaCheia(){try{const e=document.documentElement;if(!document.fullscreenElement){const p=(e.requestFullscreen||e.webkitRequestFullscreen).call(e);if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+
+/* =====================================================================
+   JOGO
+   ===================================================================== */
+let avaliados={};
+let modo=null, fila=[], pos=0, pontos=0, ultimo={}, tentou=false, registro=[];
+
+function iniciar(id,fam){
+  modo=TODOS[id]; ultimo={id,fam}; ['mImg','mDig','mFim'].forEach(fechar); fecharLousa();
+  let itens=modo.itens; if(fam) itens=itens.filter(s=>s.w[0]===fam);
+  fila=embaralhar(itens).slice(0,QTD||itens.length);
+  if((modo.tipo==='letra'||modo.tipo==='cursiva')&&!QTD) fila=itens.slice();
+  pos=0;pontos=0;registro=[];avaliados={};
+  temaNome.textContent=(MODO==='escrita'?'✍️ ':'📖 ')+modo.nome+(fam?' – família '+fam:'');
+  btVer.innerHTML = modo.tipo==='cursiva'?'🖍️ Escrever na lousa':MODO==='escrita'?'✍️ Escrever':'🖼️ Ver imagens';
+  btLDig.style.display = modo.tipo==='cursiva'?'none':'';
+  menu.classList.remove('ativa');jogo.classList.add('ativa');
+  entrarTelaCheia();
+  setTimeout(mostrar,60);
+}
+function irMenu(){pararFala();jogo.classList.remove('ativa');menu.classList.add('ativa');['mImg','mDig'].forEach(fechar);fecharLousa();}
+function atual(){return fila[pos];}
+function falaDe(it){
+  if(modo.tipo==='letra'||modo.tipo==='cursiva') return it.w;
+  if(modo.tipo==='frase') return it.w.toLowerCase();
+  return limpa(it).toLowerCase();
+}
+/* na escrita, o "Ouvir" diz o nome da figura (letras e sílabas) */
+function falaAtual(){
+  const it=atual();
+  if(MODO==='escrita'&&(modo.tipo==='letra'||modo.tipo==='silaba')) return it.h;
+  return falaDe(it);
+}
+
+/* HTML da palavra com destaque */
+function htmlPalavra(it){
+  const w=it.w;
+  if(modo.tipo==='letra') return `${w}<span class="s2" style="margin-left:.25em">${w.toLowerCase()}</span>`;
+  if(modo.tipo==='silaba'||modo.tipo==='complexa'||modo.tipo==='parecida'||modo.tipo==='frase') return `<span class="s1">${w}</span>`;
+  if(modo.tipo==='simples') return `<span class="s1">${w.slice(0,2)}</span><span class="s2">${w.slice(2)}</span>`;
+  if(modo.tipo==='silabada') return w.split('-').map((s,i)=>`<span class="${i%2?'s2':'s1'}">${s}</span>`).join('');
+  const h=it.h; let i=-1;
+  if(h){ i = modo.ultimo ? w.lastIndexOf(h) : w.indexOf(h); }
+  if(i<0) return `<span class="s1">${w}</span>`;
+  return `${w.slice(0,i)}<span class="dest">${w.slice(i,i+h.length)}</span>${w.slice(i+h.length)}`;
+}
+function instrEscrita(){
+  const it=atual();
+  if(modo.tipo==='cursiva') return 'Escreva esta letra em letra cursiva: maiúscula e minúscula';
+  if(!it.e) return 'Escute e escreva a palavra';
+  if(modo.tipo==='letra') return 'Escreva a primeira letra do nome da figura';
+  if(modo.tipo==='silaba') return 'Escreva a primeira sílaba do nome da figura';
+  if(modo.tipo==='frase') return 'Escreva uma frase sobre a imagem';
+  return 'Escreva o nome da figura';
+}
+
+function mostrar(){
+  const it=atual(); tentou=false;
+  novaRaspa(); // cobre a carta ANTES de trocar o conteúdo (sem flash)
+  const unid = MODO==='escrita' ? (modo.tipo==='frase'?'Frase':modo.tipo==='cursiva'?'Letra':'Figura') : modo.unid;
+  progresso.textContent=`${unid} ${pos+1} de ${fila.length}`;
+  placar.textContent='⭐ '+pontos;
+  if(MODO==='escrita'){
+    const cur=modo.tipo==='cursiva';
+    figEmoji.classList.toggle('letra-c',cur);
+    figEmoji.textContent = cur ? it.w+' '+it.w.toLowerCase() : (it.e || '🔊');
+    figInstr.textContent = instrEscrita();
+  }else{
+    palavra.classList.toggle('frase',modo.tipo==='frase');
+    txt.innerHTML=htmlPalavra(it);
+  }
+  ajustarTexto();
+  btVer.disabled=true; btVer.classList.remove('pulsa');
+}
+function ajustarTexto(){
+  const W=palco.clientWidth, H=palco.clientHeight;
+  if(MODO==='escrita'){
+    const n=nGraf(figEmoji.textContent);
+    figEmoji.style.fontSize=(modo&&modo.tipo==='cursiva'?Math.min(H*0.45,W*0.3):Math.min(H*0.55, W*0.8/n))+'px';
+    return;
+  }
+  if(modo&&modo.tipo==='frase'){
+    let f=Math.min(H*0.3,W*0.12);
+    txt.style.fontSize=f+'px';
+    while(f>16&&(txt.scrollHeight>H*0.85||txt.scrollWidth>W*0.92)){f*=0.92;txt.style.fontSize=f+'px';}
+    return;
+  }
+  txt.style.fontSize='100px';
+  const w=txt.scrollWidth||1, h=txt.scrollHeight||1;
+  const f=Math.min(100*(W*0.88)/w, 100*(H*0.62)/h);
+  txt.style.fontSize=f+'px';
+}
+
+/* =====================================================================
+   RASPADINHA
+   ===================================================================== */
+const cv=document.getElementById('raspa'), ctx=cv.getContext('2d');
+let dpr=1, raspando=false, ultimoPt=null, grade=null, GX=48, GY=30, revelado=false;
+const EMOJI_FONT=getComputedStyle(document.documentElement).getPropertyValue('--emoji');
+
+function novaRaspa(){
+  revelado=false;
+  cv.style.transition='none'; cv.classList.remove('some'); void cv.offsetWidth;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{cv.style.transition='';}));
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  const W=palco.clientWidth, H=palco.clientHeight;
+  cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.globalCompositeOperation='source-over';
+  const g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#b8bec8');g.addColorStop(.25,'#eef1f5');g.addColorStop(.5,'#a9b0bb');g.addColorStop(.75,'#e3e7ec');g.addColorStop(1,'#9fa7b3');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<W*H/90;i++){ctx.fillStyle=`rgba(${Math.random()<.5?255:90},${Math.random()<.5?255:95},${Math.random()<.5?255:110},${Math.random()*.25})`;ctx.fillRect(Math.random()*W,Math.random()*H,2,2);}
+  ctx.fillStyle='rgba(255,255,255,.35)';
+  for(let k=0;k<6;k++){ctx.save();ctx.translate(Math.random()*W,Math.random()*H);ctx.rotate(-.6);ctx.fillRect(-W,0,W*2,Math.random()*30+8);ctx.restore();}
+  const fs=Math.max(28,Math.min(W*0.08,H*0.14));
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font=`700 ${fs}px Fredoka, "Baloo 2", system-ui, sans-serif`;
+  ctx.fillStyle='rgba(60,50,140,.85)';
+  ctx.fillText('RASPE AQUI',W/2,H/2);
+  const larg=ctx.measureText('RASPE AQUI').width;
+  ctx.font=`${fs*0.85}px ${EMOJI_FONT}`;
+  ctx.fillText('✨',W/2-larg/2-fs*0.75,H/2);ctx.fillText('✨',W/2+larg/2+fs*0.75,H/2);
+  ctx.font=`500 ${Math.max(16,fs*0.36)}px Fredoka, system-ui, sans-serif`;
+  ctx.fillStyle='rgba(40,40,70,.7)';
+  ctx.fillText(MODO==='escrita'?'Raspe para descobrir a imagem':'Passe o dedo ou o mouse na área prateada',W/2,H/2+fs*0.95);
+  grade=new Uint8Array(GX*GY);
+  btVer.disabled=true;btVer.classList.remove('pulsa');
+}
+function raio(){return Math.max(28,Math.min(palco.clientWidth,palco.clientHeight)*0.075);}
+function pt(e,el){const r=el.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+function marcar(x,y,r){
+  const W=palco.clientWidth,H=palco.clientHeight,cw=W/GX,ch=H/GY;
+  const x0=Math.max(0,((x-r)/cw)|0),x1=Math.min(GX-1,((x+r)/cw)|0),y0=Math.max(0,((y-r)/ch)|0),y1=Math.min(GY-1,((y+r)/ch)|0);
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const cx=(i+.5)*cw,cy=(j+.5)*ch;if((cx-x)**2+(cy-y)**2<=r*r)grade[j*GX+i]=1;}
+}
+function traco(a,b){
+  const r=raio();
+  ctx.globalCompositeOperation='destination-out';
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=r*2;
+  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  ctx.beginPath();ctx.arc(b.x,b.y,r,0,Math.PI*2);ctx.fill();
+  const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/(r/2)));
+  for(let k=0;k<=n;k++)marcar(a.x+(b.x-a.x)*k/n,a.y+(b.y-a.y)*k/n,r);
+  return d;
+}
+function porcentagem(){let s=0;for(let i=0;i<grade.length;i++)s+=grade[i];return s/grade.length;}
+cv.addEventListener('pointerdown',e=>{if(revelado)return;raspando=true;cv.setPointerCapture(e.pointerId);ultimoPt=pt(e,cv);traco(ultimoPt,ultimoPt);somRaspa(true,0.5);});
+cv.addEventListener('pointermove',e=>{
+  if(!raspando)return;const p=pt(e,cv);const d=traco(ultimoPt,p);ultimoPt=p;somRaspa(true,Math.min(1,d/25));
+  const pc=porcentagem();
+  if(pc>0.3&&btVer.disabled){btVer.disabled=false;}
+  if(pc>0.62)revelar();
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>cv.addEventListener(ev,()=>{raspando=false;somRaspa(false);}));
+
+function revelar(){
+  if(revelado)return;revelado=true;raspando=false;somRaspa(false);
+  cv.classList.add('some');btVer.disabled=false;btVer.classList.add('pulsa');
+  plim();
+  if(MODO==='escrita'&&!atual().e&&modo.tipo!=='cursiva'){const fr=falaAtual();falarDepois(fr,400);}
+}
+function acaoPrincipal(){ if(modo.tipo==='cursiva') return abrirLousa(); if(MODO==='escrita'){ ENTRADA==='lousa'?abrirLousa():abrirDigitar(); } else verImagens(); }
+
+/* =====================================================================
+   SONS
+   ===================================================================== */
+let AC=null, ruido=null, ganho=null, somLigado=true;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function somRaspa(ligar,forca=0.5){
+  if(!somLigado||!audio())return;
+  if(!ruido){
+    const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    ruido=AC.createBufferSource();ruido.buffer=buf;ruido.loop=true;
+    const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=3200;f.Q.value=0.8;
+    ganho=AC.createGain();ganho.gain.value=0;
+    ruido.connect(f);f.connect(ganho);ganho.connect(AC.destination);ruido.start();
+  }
+  const alvo=ligar?0.05+0.18*forca:0;
+  ganho.gain.cancelScheduledValues(AC.currentTime);
+  ganho.gain.setTargetAtTime(alvo,AC.currentTime,ligar?0.02:0.06);
+}
+function trocarSom(){somLigado=!somLigado;btSom.textContent=(somLigado?'🔈':'🔇')+' Som da raspagem: '+(somLigado?'ligado':'desligado');if(!somLigado&&ganho)ganho.gain.value=0;}
+function nota(freq,t0,dur,tipo='sine',vol=.2){
+  if(!audio())return;const o=AC.createOscillator(),g=AC.createGain();o.type=tipo;o.frequency.value=freq;
+  g.gain.setValueAtTime(0,AC.currentTime+t0);g.gain.linearRampToValueAtTime(vol,AC.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t0+dur);
+  o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t0);o.stop(AC.currentTime+t0+dur+.05);
+}
+function plim(){nota(880,0,.25);nota(1320,.08,.3);}
+function somAcerto(){[523,659,784,1047].forEach((f,i)=>nota(f,i*.1,.35,'triangle',.22));}
+function somErro(){nota(220,0,.3,'square',.08);nota(180,.15,.35,'square',.08);}
+function somTecla(){nota(660,0,.06,'sine',.08);}
+
+let vozes=[];
+function carregarVozes(){vozes=speechSynthesis.getVoices();}
+if('speechSynthesis' in window){carregarVozes();speechSynthesis.onvoiceschanged=carregarVozes;}
+let vozLigada=true;
+function trocarVoz(){vozLigada=!vozLigada;btVoz.textContent='🗣️ Voz: '+(vozLigada?'ligada':'desligada');if(!vozLigada&&'speechSynthesis' in window)speechSynthesis.cancel();}
+let falaTimer=null;
+function falarDepois(t,ms){clearTimeout(falaTimer);falaTimer=setTimeout(()=>falar(t),ms);}
+function pararFala(){clearTimeout(falaTimer);if('speechSynthesis' in window)speechSynthesis.cancel();}
+function falar(t,manual){
+  if(!('speechSynthesis' in window)||!t)return;
+  if(!manual&&!vozLigada)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.8;u.pitch=1.1;
+  const v=vozes.find(v=>v.lang==='pt-BR')||vozes.find(v=>/^pt/i.test(v.lang));if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+
+/* =====================================================================
+   LEITURA – ESCOLHER IMAGEM
+   ===================================================================== */
+function verImagens(){
+  const it=atual();
+  msg.textContent='';msg.className='msg';btProx.style.display='none';
+  opcoes.className='opcoes';opcoes.innerHTML='';opcoes.style.gridTemplateColumns='';
+  mini.className='mini'+(modo.tipo==='frase'?' frase':'');
+  mini.innerHTML=htmlPalavra(it);
+  if(modo.duas){
+    pergunta.textContent=modo.perg;
+    opcoes.className='opcoes duas';
+    modo.duas.forEach(([t,e,r,s])=>{
+      const b=document.createElement('button');b.className='op';
+      b.innerHTML=`<span class="emoji">${e}</span><span class="rot">${r}</span><small style="font-size:18px;opacity:.7">${s}</small>`;
+      b.onclick=()=>responder(b,t===it.t);opcoes.appendChild(b);});
+    abrir('mImg');return;
+  }
+  if(!it.e){ // palavra sem figura: auto-conferência
+    pergunta.textContent='Você conseguiu ler? Ouça e confira!';
+    opcoes.className='opcoes duas';
+    [['🔊','Ouvir a palavra',()=>falar(falaDe(it),true)],['⭐','Li certinho!',null],['🔁','Vou ler de novo',()=>fechar('mImg')]].forEach(([e,r,fn],i)=>{
+      const b=document.createElement('button');b.className='op';b.innerHTML=`<span class="emoji">${e}</span><span class="rot">${r}</span>`;
+      b.onclick=fn||(()=>responder(b,true));opcoes.appendChild(b);});
+    opcoes.style.gridTemplateColumns='repeat(3,1fr)';
+    abrir('mImg');return;
+  }
+  opcoes.style.gridTemplateColumns='';
+  const ehLetSil=modo.tipo==='letra'||modo.tipo==='silaba';
+  pergunta.textContent = modo.tipo==='letra'?`Qual imagem começa com a letra ${it.w}?`
+                       : modo.tipo==='silaba'?`Qual imagem começa com ${it.w}?`
+                       : modo.tipo==='frase'?'Qual imagem combina com a frase?'
+                       : 'Qual imagem combina com a palavra?';
+  const nomeImg=x=>ehLetSil?x.h:(modo.tipo==='frase'?'':limpa(x));
+  let pool=modo.itens.filter(x=>x!==it&&x.e&&x.e!==it.e);
+  if(ehLetSil) pool=pool.filter(x=>!sem(x.h).startsWith(sem(it.w)));
+  const usados=new Set([it.e]);const dis=[];
+  if(modo.tipo==='parecida'){const par=modo.itens.find(x=>x.w===it.h&&x.e);if(par&&!usados.has(par.e)){dis.push(par);usados.add(par.e);}}
+  for(const x of embaralhar(pool)){if(dis.length===3)break;if(!usados.has(x.e)){usados.add(x.e);dis.push(x);}}
+  embaralhar([it,...dis]).forEach(x=>{
+    const b=document.createElement('button');b.className='op';
+    const multi=nGraf(x.e)>1?' multi':'';
+    b.innerHTML=`<span class="emoji${multi}">${x.e}</span><span class="rot">${nomeImg(x).toLowerCase()}</span>`;
+    b.onclick=()=>responder(b,x===it);opcoes.appendChild(b);
+  });
+  abrir('mImg');
+}
+function responder(b,ok){
+  if(btProx.style.display==='block')return;
+  if(ok){
+    b.classList.add('certo');if(!tentou)pontos++;placar.textContent='⭐ '+pontos;
+    opcoes.classList.add('mostrar-rot');
+    msg.textContent=['Muito bem! 🎉','Isso aí! 🌟','Parabéns! 👏','Você acertou! 🥳'][Math.random()*4|0];msg.className='msg ok';
+    somAcerto();confete();const fr=falaDe(atual());falarDepois(fr,350);
+    btProx.textContent=pos+1<fila.length?'Próxima ➡️':'Terminar 🏁';btProx.style.display='block';
+  }else{
+    tentou=true;b.classList.remove('errado');void b.offsetWidth;b.classList.add('errado');
+    msg.textContent='Ops! Leia de novo e tente outra vez 💪';msg.className='msg no';somErro();
+  }
+}
+function proxima(){
+  pararFala();fechar('mImg');fechar('mDig');fecharLousa();pos++;
+  if(pos>=fila.length) return terminar();
+  mostrar();
+}
+function terminar(){
+  const n=fila.length;
+  const estrelas='⭐'.repeat(pontos>=n*.9?3:pontos>=n*.6?2:1);
+  if(MODO==='escrita'){
+    fimTxt.innerHTML=`Você escreveu <b>${registro.filter(Boolean).length}</b> de <b>${n}</b>! ${modo.tipo==='cursiva'?'Letras cursivas certas':'Escritas iguais à palavra'}: <b>${pontos}</b><br><span class="emoji" style="font-size:44px">${estrelas}</span>`;
+    regGrade.innerHTML='';
+    fila.forEach((it,i)=>{
+      const r=registro[i];const d=document.createElement('div');d.className='reg'+(r&&r.ok?' ok':'');
+      const fig=modo.tipo==='cursiva'?'':it.e?`<span class="emoji" style="font-size:30px">${it.e}</span> `:'🔊 ';
+      let alvo=alvoEscrita(it);
+      d.innerHTML=`<div class="a">${fig}${alvo}</div>`+(!r?'<div class="c" style="opacity:.4">—</div>':r.tipo==='img'?`<img src="${r.valor}" alt="escrita na lousa">`:`<div class="c">${r.valor||'—'}</div>`);
+      regGrade.appendChild(d);
+    });
+    registroEl.classList.add('ativo');
+  }else{
+    fimTxt.innerHTML=`Você acertou de primeira <b>${pontos}</b> de <b>${n}</b>!<br><span class="emoji" style="font-size:44px">${estrelas}</span>`;
+    registroEl.classList.remove('ativo');
+  }
+  abrir('mFim');confete(260);somAcerto();
+}
+const registroEl=document.getElementById('registro');
+
+/* =====================================================================
+   ESCRITA – comparação
+   ===================================================================== */
+function alvoEscrita(it){ if(modo.tipo==='cursiva') return it.w+' '+it.w.toLowerCase(); return modo.tipo==='letra'||modo.tipo==='silaba'?it.w:limpa(it); }
+function htmlAlvo(it){
+  if(modo.tipo==='letra') return `${it.w} <small style="font-size:.45em;opacity:.7">de ${it.h.toUpperCase()}</small>`;
+  if(modo.tipo==='silaba') return `${it.w} <small style="font-size:.45em;opacity:.7">de ${it.h.toUpperCase()}</small>`;
+  return htmlPalavra(it);
+}
+function igual(a,b){
+  const n=s=>s.trim().replace(/\s+/g,' ').replace(/[.!?]+$/,'');
+  return modo.caso ? n(a)===n(b) : n(a).toUpperCase()===n(b).toUpperCase();
+}
+
+/* ---------- Digitar ---------- */
+let texto='', minusc=false, digFinal=false;
+const LINHAS=[['A','B','C','D','E','F','G'],['H','I','J','K','L','M','N'],['O','P','Q','R','S','T','U'],['V','W','X','Y','Z','Ç'],
+              ['Á','Â','Ã','À','É','Ê','Í','Ó','Ô','Õ','Ú']];
+function montarTeclado(){
+  teclado.innerHTML='';
+  LINHAS.forEach((l,li)=>{const d=document.createElement('div');d.className='linha-t';
+    l.forEach(c=>{const b=document.createElement('button');b.className='tecla'+(li===4?' ac':'');b.textContent=minusc?c.toLowerCase():c;b.onclick=()=>digita(b.textContent);d.appendChild(b);});
+    teclado.appendChild(d);});
+  const d=document.createElement('div');d.className='linha-t';
+  d.innerHTML=`<button class="tecla fun" id="kCaixa">${minusc?'ABC':'abc'}</button><button class="tecla" data-k="-">-</button><button class="tecla esp" id="kEsp">espaço</button><button class="tecla" data-k=".">.</button><button class="tecla fun" id="kApaga">⌫ apagar</button>`;
+  teclado.appendChild(d);
+  kCaixa.onclick=()=>{minusc=!minusc;montarTeclado();};
+  kEsp.onclick=()=>digita(' ');kApaga.onclick=apaga;
+  d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>digita(b.dataset.k));
+}
+function desenhaVisor(){visor.innerHTML=texto?`${texto.replace(/ /g,'&nbsp;')}<span class="cursor"></span>`:`<span class="vazio">toque nas letras para escrever</span><span class="cursor"></span>`;}
+function digita(c){if(digFinal)return;if(texto.length>=80)return;texto+=c;somTecla();desenhaVisor();}
+function apaga(){if(digFinal)return;texto=texto.slice(0,-1);somTecla();desenhaVisor();}
+function abrirDigitar(){
+  const it=atual();
+  digFig.textContent=it.e||'🔊';digInstr.textContent=instrEscrita();
+  texto='';digFinal=false;minusc=false;montarTeclado();desenhaVisor();
+  teclado.style.display='';digRes.classList.remove('ativo');digBotoes.style.display='';
+  abrir('mDig');
+  if(!it.e){const fr=falaAtual();falarDepois(fr,300);}
+}
+document.addEventListener('keydown',e=>{
+  if(!mDig.classList.contains('ativa')||digFinal)return;
+  if(e.key==='Backspace'){e.preventDefault();apaga();}
+  else if(e.key==='Enter'){e.preventDefault();prontoDigitar();}
+  else if(e.key.length===1&&/[\p{L} .,!?\-]/u.test(e.key)){e.preventDefault();digita(minusc||modo.caso?e.key:e.key.toUpperCase());}
+});
+function prontoDigitar(){
+  if(!texto.trim()){visor.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300});return;}
+  const it=atual();digFinal=true;
+  const ok=igual(texto,alvoEscrita(it));
+  registro[pos]={tipo:'txt',valor:texto,ok};
+  teclado.style.display='none';digBotoes.style.display='none';
+  mostrarResultado(digRes,ok,`<div class="res-lin">Você escreveu:</div><div class="res-cri">${texto}</div>`,
+    `<button class="bt branco" onclick="abrirDigitar()">✏️ Escrever de novo</button>`);
+  digRes.classList.add('ativo');
+}
+function mostrarResultado(el,ok,blocoCrianca,btRefazer){
+  const it=atual();
+  if(ok){ if(!tentou)pontos++; placar.textContent='⭐ '+pontos; somAcerto(); confete(); }
+  else { tentou=true; plim(); }
+  falarDepois(falaDe(it),350);
+  const ultimaCarta=pos+1>=fila.length;
+  el.innerHTML=`
+    ${blocoCrianca}
+    <div class="res-lin">${ok?'🎉 Igualzinho! Muito bem!':'A palavra é:'}</div>
+    <div class="res-pal">${htmlAlvo(it)}</div>
+    ${ok?'':'<div class="res-lin" style="opacity:.75;font-size:.9em">Ótima tentativa! 💜 Compare a sua escrita com a palavra.</div>'}
+    <div class="botoes">
+      ${btRefazer}
+      ${el.id==='lousaRes'&&!ok?`<button class="bt amarelo" onclick="marcarIgual()">⭐ Escrevi igual!</button>`:''}
+      <button class="bt verde" onclick="proxima()" style="font-size:22px">${ultimaCarta?'Terminar 🏁':'Próxima ➡️'}</button>
+    </div>`;
+}
+
+/* ---------- Lousa ---------- */
+const lcv=document.getElementById('lousaCv'), lctx=lcv.getContext('2d');
+let corGiz='#ffffff', espessura=12, apagando=false, desenhando=false, lp=null, pilha=[], lousaFinal=false, ldpr=1;
+document.querySelectorAll('.cor').forEach(b=>b.onclick=()=>{document.querySelectorAll('.cor').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');corGiz=b.dataset.c;apagando=false;btBorr.classList.remove('amarelo');btBorr.classList.add('branco');});
+document.querySelectorAll('.esp-t').forEach(b=>b.onclick=()=>{document.querySelectorAll('.esp-t').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');espessura=+b.dataset.w;});
+function borracha(){apagando=!apagando;btBorr.classList.toggle('amarelo',apagando);btBorr.classList.toggle('branco',!apagando);}
+function abrirLousa(){
+  const it=atual();
+  const cur=modo.tipo==='cursiva';
+  lousaFig.classList.toggle('letra-c',cur);
+  lousaFig.textContent=cur?it.w+' '+it.w.toLowerCase():(it.e||'🔊');
+  if(cur) quadro.classList.add('pauta');
+  mLousa.classList.add('ativa');
+  lousaFinal=false;lousaRes.classList.remove('ativo');
+  requestAnimationFrame(()=>{tamanhoLousa();limparLousa(true);});
+  if(!it.e&&!cur){const fr=falaAtual();falarDepois(fr,300);}
+}
+function fecharLousa(){mLousa.classList.remove('ativa');}
+function tamanhoLousa(){
+  ldpr=Math.min(window.devicePixelRatio||1,2);
+  const W=lcv.clientWidth,H=lcv.clientHeight;
+  lcv.width=W*ldpr;lcv.height=H*ldpr;lctx.setTransform(ldpr,0,0,ldpr,0,0);
+}
+function limparLousa(semPilha){if(!semPilha)guardar();lctx.clearRect(0,0,lcv.width,lcv.height);if(semPilha)pilha=[];if(lousaFinal){lousaFinal=false;lousaRes.classList.remove('ativo');}}
+function guardar(){try{pilha.push(lctx.getImageData(0,0,lcv.width,lcv.height));if(pilha.length>15)pilha.shift();}catch(e){}}
+function desfazer(){if(!pilha.length)return;lctx.putImageData(pilha.pop(),0,0);}
+function giz(a,b){
+  lctx.globalCompositeOperation=apagando?'destination-out':'source-over';
+  lctx.strokeStyle=corGiz;lctx.lineWidth=apagando?espessura*3.5:espessura;lctx.lineCap='round';lctx.lineJoin='round';
+  lctx.shadowColor=apagando?'transparent':corGiz;lctx.shadowBlur=apagando?0:2;
+  lctx.beginPath();lctx.moveTo(a.x,a.y);lctx.lineTo(b.x,b.y);lctx.stroke();
+}
+lcv.addEventListener('pointerdown',e=>{if(lousaFinal)return;desenhando=true;lcv.setPointerCapture(e.pointerId);guardar();lp=pt(e,lcv);giz(lp,{x:lp.x+.1,y:lp.y+.1});});
+lcv.addEventListener('pointermove',e=>{if(!desenhando)return;const p=pt(e,lcv);giz(lp,p);lp=p;});
+['pointerup','pointercancel'].forEach(ev=>lcv.addEventListener(ev,()=>desenhando=false));
+function lousaVazia(){
+  try{const d=lctx.getImageData(0,0,lcv.width,lcv.height).data;for(let i=3;i<d.length;i+=64)if(d[i]>0)return false;return true;}catch(e){return false;}
+}
+function fotoLousa(){
+  const w=360,h=Math.round(w*lcv.height/lcv.width);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  x.fillStyle='#2c5a48';x.fillRect(0,0,w,h);x.drawImage(lcv,0,0,w,h);
+  return c.toDataURL('image/jpeg',0.75);
+}
+function prontoLousa(){
+  if(lousaVazia()){quadro.animate([{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'none'}],{duration:300});return;}
+  lousaFinal=true;
+  registro[pos]={tipo:'img',valor:fotoLousa(),ok:false};
+  if(modo.tipo==='cursiva') return avaliarProfessora();
+  tentou=true; // a criança se autoavalia com "Escrevi igual!"
+  mostrarResultado(lousaRes,false,'',`<button class="bt branco" onclick="limparLousa(true)">✏️ Escrever de novo</button>`);
+  lousaRes.classList.add('ativo');
+}
+function avaliarProfessora(){
+  const ultimaCarta=pos+1>=fila.length;
+  lousaRes.innerHTML=`
+    <div class="res-lin">👩‍🏫 Professora, a letra cursiva está certa?</div>
+    <div class="botoes" id="avalBotoes">
+      <button class="bt verde" onclick="avaliar(true)" style="font-size:22px">✅ Está certo!</button>
+      <button class="bt rosa" onclick="avaliar(false)" style="font-size:22px">❌ Vamos treinar mais</button>
+      <button class="bt branco" onclick="limparLousa(true)">✏️ Escrever de novo</button>
+    </div>
+    <div class="res-lin" id="avalMsg" style="margin-top:6px"></div>
+    <div class="botoes"><button class="bt verde" id="avalProx" onclick="proxima()" style="font-size:22px;display:none">${ultimaCarta?'Terminar 🏁':'Próxima ➡️'}</button></div>`;
+  lousaRes.classList.add('ativo');
+}
+function avaliar(ok){
+  if(registro[pos]) registro[pos].ok=ok;
+  if(ok){ if(!avaliados[pos]){pontos++;avaliados[pos]=1;} placar.textContent='⭐ '+pontos; somAcerto(); confete(); avalMsg.textContent='🎉 Muito bem! Letra cursiva caprichada!'; avalMsg.style.color='var(--verde)'; }
+  else { plim(); avalMsg.textContent='💜 Vamos treinar mais! Você pode escrever de novo.'; avalMsg.style.color='var(--roxo)'; }
+  avalBotoes.querySelectorAll('.bt.verde,.bt.rosa').forEach(b=>b.style.display='none');
+  avalProx.style.display='';
+}
+function marcarIgual(){
+  if(registro[pos]&&!registro[pos].ok){registro[pos].ok=true;pontos++;placar.textContent='⭐ '+pontos;somAcerto();confete();}
+  const b=lousaRes.querySelector('.bt.amarelo');if(b){b.textContent='⭐ Muito bem!';b.disabled=true;}
+}
+
+/* =====================================================================
+   CONFETE
+   ===================================================================== */
+const cf=document.getElementById('confete'),cx=cf.getContext('2d');let pecas=[],animando=false;
+function confete(n=140){
+  cf.width=innerWidth;cf.height=innerHeight;
+  const cores=['#ff5d8f','#ffc93c','#22c55e','#2f6fe4','#8b5cf6','#ff8a3d'];
+  for(let i=0;i<n;i++)pecas.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.45,vx:(Math.random()-.5)*18,vy:-Math.random()*16-6,r:Math.random()*8+5,c:cores[i%6],a:Math.random()*6,va:(Math.random()-.5)*.3});
+  if(!animando){animando=true;requestAnimationFrame(passo);}
+}
+function passo(){
+  cx.clearRect(0,0,cf.width,cf.height);
+  pecas.forEach(p=>{p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore();});
+  pecas=pecas.filter(p=>p.y<cf.height+30);
+  if(pecas.length)requestAnimationFrame(passo);else{animando=false;cx.clearRect(0,0,cf.width,cf.height);}
+}
+
+/* redimensionar */
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
+  if(jogo.classList.contains('ativa')){ajustarTexto();if(!revelado)novaRaspa();}
+  if(mLousa.classList.contains('ativa')){let img=null;try{img=lctx.getImageData(0,0,lcv.width,lcv.height);}catch(e){}tamanhoLousa();if(img)lctx.putImageData(img,0,0);}
+},150);});
+document.fonts&&document.fonts.ready.then(()=>{if(jogo.classList.contains('ativa'))ajustarTexto();});
+</script>
+</body>
+</html>
